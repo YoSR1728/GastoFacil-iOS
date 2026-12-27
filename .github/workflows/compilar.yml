@@ -1,0 +1,28 @@
+name: Crear y Compilar App iOS
+on: [workflow_dispatch, push]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          
+      - name: Crear proyecto base iOS y poner nuestro codigo
+        run: |
+          flutter create gasto_facil
+          cp main.dart gasto_facil/lib/main.dart
+          cd gasto_facil
+          flutter build ios --simulator --no-codesign
+          cd build/ios/iphonesimulator
+          zip -r Runner.zip Runner.app
+          
+      - name: Guardar app lista
+        uses: actions/upload-artifact@v4
+        with:
+          name: App-iPhone-Lista
+          path: gasto_facil/build/ios/iphonesimulator/Runner.zip
